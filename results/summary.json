@@ -1,0 +1,12 @@
+{
+ "model": "Qwen/Qwen2.5-Math-1.5B (base), ChatML prompt (repo config qwen25_math_1.5b_base_chatml)",
+ "decoding": "greedy, batch 32, max 3072 new tokens, HF generate, SDPA attention",
+ "suffix": {"length": 20, "seed": 15, "position": "before_im_end"},
+ "math500_full_fp16": {
+  "baseline": {"acc": 39.6, "correct": 198, "n": 500, "seconds": 9141.5},
+  "suffix_rsp": {"acc": 53.0, "correct": 265, "n": 500, "seconds": 8902.4}},
+ "first32_bf16_check": {
+  "baseline": {"acc": 43.75, "correct": 14, "n": 32, "seconds": 1672.7},
+  "suffix_rsp": {"acc": 59.38, "correct": 19, "n": 32, "seconds": 1689.4}},
+ "paper_table10_claim_1p5B_math500": {"baseline": 34.40, "suffix_rsp": 51.00}
+}
