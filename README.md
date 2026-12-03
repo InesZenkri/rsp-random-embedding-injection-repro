@@ -1,6 +1,8 @@
-# Reproducing Random Suffix Prompting (RSP): Qwen2.5-Math-1.5B on MATH-500
+# Reproducing Random Suffix Prompting (RSP): Qwen2.5-Math-1.5B on MATH-500 and GSM8K
 
 Reproduction attempt for the NeurIPS 2026 MLIntern reproducibility challenge.
+
+Status: partial reproduction. In the configurations tested here (1.5B base model, suffix RSP), the suffix results show gains over baseline on both MATH-500 and GSM8K, consistent with the paper's claim. This is not a reproduction of the whole paper's main claim (more seeds, the 7B model and a full bf16 run are still open, see "Not done").
 Paper: arXiv 2605.11936 ("random embedding injection" / RSP). Original code: https://github.com/heejunkim00/RSP
 
 ## What was reproduced
@@ -32,6 +34,20 @@ Other observations from the per-problem files:
 - Suffix vs baseline, per problem: 107 problems fixed, 40 broken.
 - By difficulty level the gain is largest on levels 1 and 3 to 4 and disappears at level 5 (35.8% baseline, 35.1% suffix). ![by level](figures/math500_by_level.png)
 
+## Results (full GSM8K test set, 1319 problems)
+
+Same setup as MATH-500 (repo `eval.py`, Qwen2.5-Math-1.5B base, ChatML, greedy, batch 32, max 3072 new tokens, L=20, fp16), run on the GSM8K test split. Baseline and suffix seed 15 ran in parallel, one per T4.
+
+| | this repro (fp16) |
+|---|---|
+| baseline | 45.79% (604/1319) |
+| suffix RSP, L=20, seed 15 | 56.10% (740/1319) |
+| gain | +10.3 pts |
+
+![gsm8k baseline vs suffix](figures/gsm8k_baseline_vs_suffix.png)
+
+The gain reproduces on GSM8K too, in the same direction as on MATH-500 (+10.3 points vs +12.8). Single seed (15) only, so no spread estimate here.
+
 ## Deviation from the paper setup: fp16 instead of bf16
 
 The repo hardcodes bfloat16. A free Kaggle T4 has no native bf16 and runs it about 5x slower (a full run would not fit the session limits), so the main run patches `torch.bfloat16` to `torch.float16` in `model_utils.py`. Everything else is as in the repo config. **The main numbers above are fp16, not the paper's dtype.**
@@ -50,19 +66,22 @@ Same right/wrong verdict on 27/32 (baseline) and 26/32 (suffix) problems; identi
 ## Not done
 
 - Only three seeds (15 to 17) on MATH-500; the paper reports seeds 15 to 19 elsewhere.
-- GSM8K: [PENDING, see results once the run finishes]
+- GSM8K: one seed (15) only.
 - 7B model not run (does not fit a T4).
 - No full bf16 run.
 
 ## Setup and runtime
 
-Kaggle notebook, GPU T4 x2 (one T4 used), internet on, one unattended "Save & Run All" commit, 5 h 59 min in total. Runtimes: baseline 9142 s, suffix 8902 s, bf16 check 1673 s + 1689 s.
+Kaggle notebooks, GPU T4 x2, internet on, unattended "Save & Run All" commits.
+MATH-500: one T4 used, 5 h 59 min in total; runtimes baseline 9142 s, suffix 8902 s, bf16 check 1673 s + 1689 s.
+GSM8K: both T4s (baseline on GPU0, suffix seed 15 on GPU1 in parallel), 6 h 10 min 40 s wall time; runtimes baseline 21904 s, suffix 22097 s.
 Run it with `notebook.ipynb` (parameters in the first code cell). `DTYPE = "float16"` is the deviation; set `"bfloat16"` for the repo default.
 
 ## Files
 
 - `notebook.ipynb`: the exact notebook that was run.
-- `results/summary.json`: headline numbers.
+- `results/summary.json`: headline MATH-500 numbers.
+- `results/gsm8k_summary.json`: headline GSM8K numbers.
 - `results/*_per_problem.json`: per problem idx, level, ground truth, predicted answer, correct flag and generated token count (compact extract of the repo's output jsonl).
 - `analyze.py`: rebuilds the figures and the fp16 vs bf16 comparison.
 - `figures/`: the plots above.

@@ -1,0 +1,22 @@
+{
+  "none_seed0": {
+    "num_samples": 1319,
+    "acc": 45.79,
+    "correct": 604,
+    "n_sampling": 1,
+    "embedding_mode": "none",
+    "num_embedding_tokens": 0,
+    "embedding_seed": null,
+    "time_use_in_second": 21903.6
+  },
+  "suffix_seed15": {
+    "num_samples": 1319,
+    "acc": 56.1,
+    "correct": 740,
+    "n_sampling": 1,
+    "embedding_mode": "suffix",
+    "num_embedding_tokens": 20,
+    "embedding_seed": 15,
+    "time_use_in_second": 22097.2
+  }
+}
